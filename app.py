@@ -37,11 +37,8 @@ COUNTRY_NOTES = {
 # How much each factor counts towards the final score (adds up to 1)
 WEIGHTS = {"carbon": 0.4, "recycling": 0.3, "energy": 0.3}
 
-# AI models for step 4. The app uses whichever key is set in Streamlit Secrets:
-#   GEMINI_API_KEY    -> Google Gemini (free tier)
-#   ANTHROPIC_API_KEY -> Claude (paid; used instead of Gemini if both are set)
+# AI for step 4: Google Gemini (free tier), using GEMINI_API_KEY from Streamlit Secrets.
 # With no key, or if the AI fails, it shows the backup in suggestions.csv.
-CLAUDE_MODEL = "claude-haiku-5-5"
 GEMINI_MODELS = ["gemini-3.6-flash", "gemini-3.5-flash", "gemini-flash-latest"]  # tried in order
 
 
@@ -133,19 +130,6 @@ Answer in exactly this format and keep it under 150 words:
 
 # Cached, so submitting the same product twice does not use up another request
 @st.cache_data(show_spinner=False, ttl=3600)
-def ask_claude(prompt):
-    import anthropic
-
-    client = anthropic.Anthropic(api_key=get_secret("ANTHROPIC_API_KEY"))
-    message = client.messages.create(
-        model=CLAUDE_MODEL,
-        max_tokens=600,
-        messages=[{"role": "user", "content": prompt}],
-    )
-    return "".join(block.text for block in message.content if block.type == "text")
-
-
-@st.cache_data(show_spinner=False, ttl=3600)
 def ask_gemini(prompt):
     from google import genai
 
@@ -153,7 +137,7 @@ def ask_gemini(prompt):
     last_error = None
     for model in GEMINI_MODELS:
         try:
-            return client.models.generate_content(model=model, contents=prompt).text
+            return client.models.generate_content(model=model, contents=prompt).text, model
         except Exception as e:  # e.g. model name retired: try the next one
             last_error = e
     raise last_error
@@ -232,9 +216,7 @@ if submitted:
         # --- Step 4: AI suggestions ---
         st.subheader(f"🤖 Greener replacements for {material}")
 
-        if get_secret("ANTHROPIC_API_KEY"):
-            ai_name, ask_ai = "Claude", ask_claude
-        elif get_secret("GEMINI_API_KEY"):
+        if get_secret("GEMINI_API_KEY"):
             ai_name, ask_ai = "Gemini", ask_gemini
         else:
             ai_name, ask_ai = None, None
@@ -245,7 +227,7 @@ if submitted:
                                   country, score, materials)
             try:
                 with st.spinner(f"Asking {ai_name} for greener materials..."):
-                    answer = ask_ai(prompt)
+                    answer, model_used = ask_ai(prompt)
             except ImportError:
                 st.warning(f"The {ai_name} package isn't installed on the server. Check requirements.txt "
                            "is uploaded, then reboot the app. Showing saved suggestions instead.")
@@ -255,7 +237,7 @@ if submitted:
 
         if answer:
             st.markdown(answer)
-            st.caption(f"Suggested by {ai_name} AI.")
+            st.caption(f"Suggested by {ai_name} AI ({model_used}).")
         else:
             if not ask_ai:
                 st.caption("No AI key set up yet, so showing our saved suggestions.")
