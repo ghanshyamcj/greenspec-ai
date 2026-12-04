@@ -160,7 +160,11 @@ def ask_gemini(prompt):
 
 
 def show_backup_suggestions(material, score, materials_df):
-    options = load_backup_suggestions()
+    try:
+        options = load_backup_suggestions()
+    except FileNotFoundError:
+        st.info("Saved suggestions aren't available: suggestions.csv is missing from the app folder.")
+        return
     options = options[options["material"] == material]
     if options.empty:
         st.info("No suggestions have been added for this material yet.")
@@ -242,13 +246,16 @@ if submitted:
             try:
                 with st.spinner(f"Asking {ai_name} for greener materials..."):
                     answer = ask_ai(prompt)
+            except ImportError:
+                st.warning(f"The {ai_name} package isn't installed on the server. Check requirements.txt "
+                           "is uploaded, then reboot the app. Showing saved suggestions instead.")
             except Exception as e:
                 st.warning(f"{ai_name} could not answer right now ({e.__class__.__name__}), "
                            "so here are our saved suggestions instead.")
 
         if answer:
             st.markdown(answer)
-            st.caption(f"Suggested by {ai_name} AI. Engineering team: check these are realistic.")
+            st.caption(f"Suggested by {ai_name} AI.")
         else:
             if not ask_ai:
                 st.caption("No AI key set up yet, so showing our saved suggestions.")
