@@ -1,3 +1,4 @@
+import json
 import os
 
 import pandas as pd
@@ -97,14 +98,20 @@ def get_secret(name):
         return os.environ.get(name)
 
 
-def build_prompt(product, material, manufacturing, country, score, materials_df):
+def better_materials(material, score, materials_df):
+    """Materials in our sheet that score higher than the current one, best first."""
+    scores = {
+        name: sustainability_score(r.carbon, r.recycling, r.energy)[0]
+        for name, r in materials_df.iterrows()
+    }
+    better = {name: s for name, s in scores.items() if name != material and s > score}
+    return dict(sorted(better.items(), key=lambda kv: kv[1], reverse=True))
+
+
+def build_prompt(product, material, manufacturing, country, score, better):
     # Engineering team: if the AI's answers are not realistic, improve the
     # wording of this question (see step 4 in the project plan).
-    table = "\n".join(
-        f"- {name}: carbon {r.carbon}, recycling {r.recycling}, energy {r.energy}, "
-        f"score {sustainability_score(r.carbon, r.recycling, r.energy)[0]}/10"
-        for name, r in materials_df.iterrows()
-    )
+    options = "\n".join(f"- {name} (score {s}/10)" for name, s in better.items())
     return f"""You are a sustainability advisor helping a product team.
 
 Product: {product}
@@ -112,20 +119,37 @@ Current material: {material} (our sustainability score: {score}/10)
 How it is manufactured: {manufacturing}
 Market it is sold in: {country}
 
-This product uses {material}. Suggest two greener alternative materials that could replace it, and explain why, in plain English for a non-expert.
+Choose up to two replacement materials for this product. You may ONLY choose from this list of materials in our database, all of which score higher than {material}:
+{options}
 
 Rules:
-- Only suggest materials that would realistically work for this product and still let it do its job.
+- Use the material names exactly as written in the list. Never suggest anything that is not in the list.
+- Pick the materials that would most realistically work for this product and still let it do its job.
 - Consider how it is manufactured, and say if the process would need to change.
-- Prefer materials from our database below when they fit, and quote their score. You may suggest a material outside the list if nothing in it fits, but say it is not in our database.
-- Mention any trade-off (cost, strength, weight, change to the manufacturing process).
+- Write in plain English for a non-expert.
 
-Our materials database (carbon and energy: higher is worse; recycling: higher is better):
-{table}
+Reply with JSON only, in exactly this shape:
+{{"suggestions": [{{"material": "<name from the list>", "why": "<why it is greener and how it would work for this product, 1-2 sentences>", "trade_off": "<the main trade-off, 1 sentence>"}}]}}"""
 
-Answer in exactly this format and keep it under 150 words:
-**1. <material>** - why it is greener (1-2 sentences). Trade-off: (1 sentence).
-**2. <material>** - why it is greener (1-2 sentences). Trade-off: (1 sentence)."""
+
+def parse_ai_suggestions(text, better):
+    """Read the AI's JSON answer and keep only materials from our list."""
+    text = text.strip()
+    if text.startswith("```"):
+        text = text.strip("`").removeprefix("json").strip()
+    items = json.loads(text).get("suggestions", [])
+    valid = [s for s in items if isinstance(s, dict) and s.get("material") in better]
+    return valid[:2]
+
+
+def show_suggestion(i, name, why, trade_off, material, score, materials_df):
+    alt = materials_df.loc[name]
+    alt_score, _ = sustainability_score(alt["carbon"], alt["recycling"], alt["energy"])
+    with st.container(border=True):
+        st.markdown(f"**{i}. {name}**")
+        st.caption(f"Score: {alt_score} / 10 ({round(alt_score - score, 1):+} vs {material})")
+        st.write(why)
+        st.write(f"**Trade-off:** {trade_off}")
 
 
 # Cached, so submitting the same product twice does not use up another request
@@ -137,32 +161,28 @@ def ask_gemini(prompt):
     last_error = None
     for model in GEMINI_MODELS:
         try:
-            return client.models.generate_content(model=model, contents=prompt).text, model
+            response = client.models.generate_content(
+                model=model, contents=prompt,
+                config={"response_mime_type": "application/json"},
+            )
+            return response.text, model
         except Exception as e:  # e.g. model name retired: try the next one
             last_error = e
     raise last_error
 
 
-def show_backup_suggestions(material, score, materials_df):
+def show_backup_suggestions(material, score, materials_df, better):
     try:
         options = load_backup_suggestions()
     except FileNotFoundError:
         st.info("Saved suggestions aren't available: suggestions.csv is missing from the app folder.")
         return
-    options = options[options["material"] == material]
+    options = options[(options["material"] == material) & (options["alternative"].isin(better.keys()))]
     if options.empty:
-        st.info("No suggestions have been added for this material yet.")
+        st.info("No saved suggestions for this material yet. Materials in our database that score higher: "
+                + ", ".join(f"{n} ({s})" for n, s in list(better.items())[:3]))
     for i, opt in enumerate(options.itertuples(), start=1):
-        with st.container(border=True):
-            st.markdown(f"**{i}. {opt.alternative}**")
-            if opt.alternative in materials_df.index:
-                alt = materials_df.loc[opt.alternative]
-                alt_score, _ = sustainability_score(alt["carbon"], alt["recycling"], alt["energy"])
-                st.caption(f"Score: {alt_score} / 10 ({round(alt_score - score, 1):+} vs {material})")
-            else:
-                st.caption("Not in our materials sheet, so no score")
-            st.write(opt.why)
-            st.write(f"**Trade-off:** {opt.trade_off}")
+        show_suggestion(i, opt.alternative, opt.why, opt.trade_off, material, score, materials_df)
 
 
 materials = load_materials()
@@ -213,35 +233,42 @@ if submitted:
         chart = pd.DataFrame({"Score (1-10)": parts})
         st.bar_chart(chart)
 
-        # --- Step 4: AI suggestions ---
+        # --- Step 4: AI suggestions (only materials from our database) ---
         st.subheader(f"🤖 Greener replacements for {material}")
+        better = better_materials(material, score, materials)
 
-        if get_secret("GEMINI_API_KEY"):
-            ai_name, ask_ai = "Gemini", ask_gemini
+        if not better:
+            st.success(f"{material} already has the highest score in our database, "
+                       "so there is no greener replacement to suggest.")
         else:
-            ai_name, ask_ai = None, None
+            ai_on = bool(get_secret("GEMINI_API_KEY"))
+            suggestions = []
+            if ai_on:
+                prompt = build_prompt(product_name.strip(), material, manufacturing,
+                                      country, score, better)
+                try:
+                    with st.spinner("Asking Gemini for greener materials..."):
+                        answer, model_used = ask_gemini(prompt)
+                    suggestions = parse_ai_suggestions(answer, better)
+                    if not suggestions:
+                        st.warning("Gemini didn't suggest any materials from our database, "
+                                   "so here are our saved suggestions instead.")
+                except ImportError:
+                    st.warning("The Gemini package isn't installed on the server. Check requirements.txt "
+                               "is uploaded, then reboot the app. Showing saved suggestions instead.")
+                except Exception as e:
+                    st.warning(f"Gemini could not answer right now ({e.__class__.__name__}), "
+                               "so here are our saved suggestions instead.")
 
-        answer = None
-        if ask_ai:
-            prompt = build_prompt(product_name.strip(), material, manufacturing,
-                                  country, score, materials)
-            try:
-                with st.spinner(f"Asking {ai_name} for greener materials..."):
-                    answer, model_used = ask_ai(prompt)
-            except ImportError:
-                st.warning(f"The {ai_name} package isn't installed on the server. Check requirements.txt "
-                           "is uploaded, then reboot the app. Showing saved suggestions instead.")
-            except Exception as e:
-                st.warning(f"{ai_name} could not answer right now ({e.__class__.__name__}), "
-                           "so here are our saved suggestions instead.")
-
-        if answer:
-            st.markdown(answer)
-            st.caption(f"Suggested by {ai_name} AI ({model_used}).")
-        else:
-            if not ask_ai:
-                st.caption("No AI key set up yet, so showing our saved suggestions.")
-            show_backup_suggestions(material, score, materials)
+            if suggestions:
+                for i, s in enumerate(suggestions, start=1):
+                    show_suggestion(i, s["material"], s.get("why", ""), s.get("trade_off", ""),
+                                    material, score, materials)
+                st.caption(f"Suggested by Gemini AI ({model_used}), chosen from our materials database.")
+            else:
+                if not ai_on:
+                    st.caption("No AI key set up yet, so showing our saved suggestions.")
+                show_backup_suggestions(material, score, materials, better)
 
         # --- Step 5: Regulations panel ---
         st.subheader(f"📜 Rules for {material} in the {country}")

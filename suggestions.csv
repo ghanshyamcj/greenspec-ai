@@ -1,31 +1,23 @@
 Material,Alternative,Why it is greener,Trade-off
 Steel,Wood,"Wood has far lower carbon and energy to make, and it stores carbon while in use. Works for furniture, shelving and light framing.","Not as strong, so parts may need to be thicker; needs protection from moisture."
 Steel,Glass,"For food and drink containers, glass jars and bottles take less carbon to make than steel cans and recycle easily.","Heavier and can break, which raises shipping weight."
-Plastic (PET),Glass,"Glass bottles and jars produce about half the carbon of PET in our sheet and can be recycled over and over without losing quality.","Heavier and breakable, so transport costs and emissions go up."
-Plastic (PET),Paper/Cardboard,"For packaging, cardboard is low-carbon, low-energy and widely recycled.","Not waterproof on its own; liquids need a lined carton."
-Glass,Paper/Cardboard,"For dry-goods packaging, cardboard is lighter and takes much less energy to make than glass.","Gives less protection and is not reusable like a glass jar."
-Glass,Wood,"For shelves, tabletops or display panels, wood takes a fraction of the energy that glass needs to melt.","Not transparent and needs a finish to resist water."
-Aluminium,Glass,"For drink containers, glass has much lower carbon emissions than new aluminium.","Heavier and breakable; aluminium cans are lighter to ship."
-Aluminium,Paper/Cardboard,"Drink cartons and card packaging use far less energy to make than aluminium.","Cartons need a thin plastic or foil lining, which makes recycling harder."
-Concrete,Wood,"Timber framing (including engineered timber) cuts carbon sharply compared with concrete for low and mid-rise buildings.","Needs fire treatment and protection from termites and moisture."
-Concrete,Brick,"For walls and paving, brick has lower carbon emissions than concrete in our sheet.","Slower to build with and not suitable for large structural slabs."
-Paper/Cardboard,Recycled cardboard,"Already the greenest material in our sheet. Using 100% recycled board cuts energy and saves trees further.","Slightly weaker than new board, so very heavy items may need thicker card."
-Paper/Cardboard,Reusable wood crate,"For products shipped again and again, a reusable crate replaces many single-use boxes.","Only worth it when the crate actually comes back to be reused."
-Wood,Paper/Cardboard,"For packaging and display stands, cardboard is lighter and uses less material.","Much weaker and not suitable for furniture or structures."
-Wood,Reclaimed or FSC-certified wood,"Reclaimed wood needs no new trees, and FSC wood comes from forests that are replanted.","Reclaimed wood is harder to source in large, even sizes."
-Copper,Recycled copper,"Nothing greener in our sheet conducts electricity like copper, but recycled copper uses a small fraction of the energy of newly mined copper.","Supply can be limited and quality must be checked."
-Copper,Aluminium (wiring and heat sinks only),"Aluminium is lighter, so less metal is needed for the same job in power cables and heat sinks.","Scores lower in our sheet if made from new metal, so only greener when recycled aluminium is used."
-Brick,Wood,"Timber-frame walls have much lower carbon and energy than fired brick.","Less heat mass, so may need more insulation in hot climates like the UAE."
-Brick,Gypsum (drywall),"For interior partition walls, drywall is lighter and lower-carbon than brick.","Not load-bearing and not suitable for outside walls."
-Ceramic,Glass,"For tableware and some tiles, glass recycles far more easily than ceramic, which is almost never recycled.","Can scratch or shatter more easily."
-Ceramic,Wood,"For bowls, trays or flooring, wood uses much less energy than firing ceramic in a kiln.","Not dishwasher-safe and needs sealing against water."
-Rubber,Wool,"For mats, padding and insoles, wool felt has lower carbon and energy than rubber.","Less grip and not waterproof."
-Rubber,Natural cork,"Cork is harvested from bark without cutting the tree down and works for mats, soles and seals.","Less stretchy and costs more than rubber."
-Cotton fabric,Wool,"Wool is lower in carbon and energy in our sheet and lasts longer, so clothes are replaced less often.","Costs more and is too warm for some uses."
-Cotton fabric,Hemp fabric,"Hemp needs much less water and pesticide than cotton to grow.","Rougher feel and fewer suppliers."
-Wool,Recycled wool,"Already one of the greener fabrics; recycled wool avoids the emissions of raising sheep.","Fibres are shorter, so the fabric can be slightly less soft and strong."
-Wool,Hemp fabric,"Hemp grows fast with little water and no animals, so it avoids the methane from sheep farming.","Not as warm or stretchy as wool."
-Asphalt,Brick,"Brick pavers have lower carbon than asphalt and can be lifted and reused.","Slower and more expensive to lay."
-Asphalt,Gravel,"Gravel for paths and car parks needs very little energy and lets rainwater drain through.","Not suitable for busy roads; needs topping up."
-Gypsum (drywall),Wood,"Wood wall panelling has slightly lower carbon and energy than drywall.","Costs more and needs fire treatment."
-Gypsum (drywall),Recycled-content gypsum board,"Board made with recycled gypsum cuts the energy and raw material needed.","Availability depends on the local supplier."
+Plastic (PET),Glass,Glass bottles and jars produce about half the carbon of PET in our sheet and can be recycled over and over without losing quality.,"Heavier and breakable, so transport costs and emissions go up."
+Plastic (PET),Paper/Cardboard,"For packaging, cardboard is low-carbon, low-energy and widely recycled.",Not waterproof on its own; liquids need a lined carton.
+Glass,Paper/Cardboard,"For dry-goods packaging, cardboard is lighter and takes much less energy to make than glass.",Gives less protection and is not reusable like a glass jar.
+Glass,Wood,"For shelves, tabletops or display panels, wood takes a fraction of the energy that glass needs to melt.",Not transparent and needs a finish to resist water.
+Aluminium,Glass,"For drink containers, glass has much lower carbon emissions than new aluminium.",Heavier and breakable; aluminium cans are lighter to ship.
+Aluminium,Paper/Cardboard,Drink cartons and card packaging use far less energy to make than aluminium.,"Cartons need a thin plastic or foil lining, which makes recycling harder."
+Concrete,Wood,Timber framing (including engineered timber) cuts carbon sharply compared with concrete for low and mid-rise buildings.,Needs fire treatment and protection from termites and moisture.
+Concrete,Brick,"For walls and paving, brick has lower carbon emissions than concrete in our sheet.",Slower to build with and not suitable for large structural slabs.
+Wood,Paper/Cardboard,"For packaging and display stands, cardboard is lighter and uses less material.",Much weaker and not suitable for furniture or structures.
+Brick,Wood,Timber-frame walls have much lower carbon and energy than fired brick.,"Less heat mass, so may need more insulation in hot climates like the UAE."
+Brick,Gypsum (drywall),"For interior partition walls, drywall is lighter and lower-carbon than brick.",Not load-bearing and not suitable for outside walls.
+Ceramic,Glass,"For tableware and some tiles, glass recycles far more easily than ceramic, which is almost never recycled.",Can scratch or shatter more easily.
+Ceramic,Wood,"For bowls, trays or flooring, wood uses much less energy than firing ceramic in a kiln.",Not dishwasher-safe and needs sealing against water.
+Rubber,Wool,"For mats, padding and insoles, wool felt has lower carbon and energy than rubber.",Less grip and not waterproof.
+Cotton fabric,Wool,"Wool is lower in carbon and energy in our sheet and lasts longer, so clothes are replaced less often.",Costs more and is too warm for some uses.
+Asphalt,Brick,Brick pavers have lower carbon than asphalt and can be lifted and reused.,Slower and more expensive to lay.
+Gypsum (drywall),Wood,Wood wall panelling has slightly lower carbon and energy than drywall.,Costs more and needs fire treatment.
+Copper,Glass,"For data and telecom cables, glass fibre-optic cable replaces copper wire and carries far more data over longer distances, with a better score in our sheet.","Only works for data, not for carrying electrical power."
+Wool,Glass,"For insulation, glass wool is a common replacement for sheep's wool and scores higher in our sheet.",Can irritate skin during installation and is not suitable for clothing.
+Wool,Wood,"For insulation, wood-fibre boards are low-energy to make and store carbon.",Bulkier than wool and not suitable for clothing.
